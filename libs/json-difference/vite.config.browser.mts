@@ -23,6 +23,8 @@ export default defineConfig({
     })
   ],
   build: {
+    // ES2019 keeps the bundle parseable by webpack 4 (Nuxt 2, Vue CLI 4), which rejects `??` and `?.`
+    target: 'es2019',
     outDir: 'dist.browser',
     emptyOutDir: true,
     lib: {

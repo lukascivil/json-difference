@@ -16,7 +16,8 @@
     "skipDefaultLibCheck": true,
     "sourceMap": true,
     "types": ["node"],
-    "baseUrl": "."
+    "baseUrl": ".",
+    "noUncheckedSideEffectImports": false
   },
   "exclude": ["node_modules"]
 }

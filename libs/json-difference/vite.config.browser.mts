@@ -3,20 +3,28 @@ import { defineConfig } from 'vite'
 import dts from 'vite-plugin-dts'
 import * as path from 'path'
 import fs from 'fs'
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin'
-import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin'
+import { viteStaticCopy } from 'vite-plugin-static-copy'
 
 const version: string = JSON.parse(fs.readFileSync('libs/json-difference/package.json', 'utf-8')).version
 
 export default defineConfig({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/json-difference',
+  resolve: { tsconfigPaths: true },
   plugins: [
-    nxViteTsPaths(),
-    nxCopyAssetsPlugin(['*.md']),
-    dts({ entryRoot: 'src', tsconfigPath: path.join(import.meta.dirname, 'tsconfig.lib.json'), pathsToAliases: false })
+    dts({ entryRoot: 'src', tsconfigPath: path.join(import.meta.dirname, 'tsconfig.lib.json'), pathsToAliases: false }),
+    viteStaticCopy({
+      targets: [
+        // CHANGELOG.md was excluded by .nxignore under the old nxCopyAssetsPlugin
+        { src: ['*.md', '!CHANGELOG.md'], dest: '.' },
+        // prepare-to-s3.ts reads the version from dist.browser/package.json
+        { src: 'package.json', dest: '.' }
+      ]
+    })
   ],
   build: {
+    outDir: 'dist.browser',
+    emptyOutDir: true,
     lib: {
       entry: 'src/index.ts',
       name: 'json-difference',

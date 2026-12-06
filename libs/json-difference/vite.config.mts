@@ -15,6 +15,8 @@ export default defineConfig({
     viteStaticCopy({ targets: [{ src: ['*.md', '!CHANGELOG.md'], dest: '.' }] })
   ],
   build: {
+    // ES2019 keeps the bundle parseable by webpack 4 (Nuxt 2, Vue CLI 4), which rejects `??` and `?.`
+    target: 'es2019',
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {

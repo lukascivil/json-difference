@@ -9,8 +9,8 @@
     "mcp-json-diff": "./bin/src/index.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.29.0",
-    "json-difference": "1.16.2",
-    "zod": "^3.23.0"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "json-difference": "1.16.3",
+    "zod": "^4.6.7"
   }
 }

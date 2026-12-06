@@ -46,7 +46,7 @@ Prefer `yarn nx` over project-local tooling. Key targets:
 
 ```sh
 yarn nx test json-difference                 # Jest, ts-jest, finds **/*.spec.ts
-yarn nx test json-difference --testFile=get-diff.spec.ts   # single spec
+yarn nx test json-difference -- get-diff.spec.ts          # single spec (args after -- go to jest)
 yarn nx build json-difference                # vite build (ESM/CJS via vite.config.mts)
 yarn nx run json-difference:build-browser    # standalone browser bundle (vite.config.browser.mts)
 yarn nx run json-difference:build-to-s3      # build-browser + prepare-to-s3.ts (versioned bundle)

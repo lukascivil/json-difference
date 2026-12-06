@@ -3,15 +3,16 @@
 import { defineConfig } from 'vite'
 import dts from 'vite-plugin-dts'
 import * as path from 'path'
-import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin'
+import { viteStaticCopy } from 'vite-plugin-static-copy'
 
 export default defineConfig({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/libs/json-difference',
   resolve: { tsconfigPaths: true },
   plugins: [
-    nxCopyAssetsPlugin(['*.md']),
-    dts({ entryRoot: 'src', tsconfigPath: path.join(import.meta.dirname, 'tsconfig.lib.json'), pathsToAliases: false })
+    dts({ entryRoot: 'src', tsconfigPath: path.join(import.meta.dirname, 'tsconfig.lib.json'), pathsToAliases: false }),
+    // CHANGELOG.md was excluded by .nxignore under the old nxCopyAssetsPlugin
+    viteStaticCopy({ targets: [{ src: ['*.md', '!CHANGELOG.md'], dest: '.' }] })
   ],
   build: {
     emptyOutDir: true,

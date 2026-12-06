@@ -2,36 +2,21 @@
   "name": "json-difference",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
+  "tags": ["scope:shared", "type:feature"],
   "targets": {
-    "build": {
-      "executor": "@nx/vite:build",
-      "outputs": ["{options.outputPath}"],
-      "options": {
-        "outputPath": "{projectRoot}/dist",
-        "generatePackageJson": false
-      }
-    },
     "build-browser": {
-      "executor": "@nx/vite:build",
-      "outputs": ["{options.outputPath}"],
+      "executor": "nx:run-commands",
+      "dependsOn": ["^build"],
+      "outputs": ["{projectRoot}/dist.browser"],
       "options": {
-        "outputPath": "{projectRoot}/dist.browser",
-        "configFile": "{projectRoot}/vite.config.browser.mts",
-        "generatePackageJson": false
+        "command": "vite build --config {projectRoot}/vite.config.browser.mts"
       }
     },
     "build-to-s3": {
       "executor": "nx:run-commands",
+      "dependsOn": ["build-browser"],
       "options": {
         "command": "yarn tsx {projectRoot}/prepare-to-s3.ts"
-      },
-      "dependsOn": ["build-browser"]
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": ["{projectRoot}/**/*.{js,ts}", "{projectRoot}/package.json"],
-        "maxWarnings": 0
       }
     },
     "type-check": {
@@ -41,13 +26,18 @@
       }
     },
     "test": {
-      "executor": "@nx/jest:jest",
+      "executor": "nx:run-commands",
+      "dependsOn": ["^test"],
+      "cache": true,
+      "outputs": ["{projectRoot}/coverage"],
       "options": {
-        "jestConfig": "{projectRoot}/jestconfig.json",
+        "command": "jest --config ./libs/json-difference/jestconfig.json",
+        "cwd": ".",
+        "env": {
+          "TS_NODE_COMPILER_OPTIONS": "{\"moduleResolution\":\"node10\",\"module\":\"commonjs\",\"customConditions\":null}"
+        },
         "passWithNoTests": true
-      },
-      "outputs": ["{projectRoot}/coverage"]
+      }
     }
-  },
-  "tags": ["scope:shared", "type:feature"]
+  }
 }

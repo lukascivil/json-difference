@@ -16,11 +16,17 @@
       "dependsOn": ["^test"],
       "cache": true
     },
-    "@nx/eslint:lint": {
-      "dependsOn": ["^lint"],
-      "cache": true,
-      "inputs": ["default", "{workspaceRoot}/eslint.config.mjs", "{workspaceRoot}/tools/eslint-rules/**/*"]
-    }
+    "lint": [
+      {
+        "filter": {
+          "plugin": "@nx/eslint/plugin"
+        },
+        "dependsOn": ["^lint"],
+        "options": {
+          "max-warnings": 0
+        }
+      }
+    ]
   },
   "defaultBase": "master",
   "packageManager": "yarn",
@@ -82,5 +88,29 @@
         }
       }
     }
-  }
+  },
+  "affected": {
+    "legacy": true
+  },
+  "plugins": [
+    {
+      "plugin": "@nx/eslint/plugin",
+      "options": {
+        "cwd": "workspaceRoot",
+        "targetName": "lint"
+      },
+      "include": ["apps/playground/**/*", "libs/json-difference/**/*"]
+    },
+    {
+      "plugin": "@nx/vite/plugin",
+      "options": {
+        "devTargetName": "dev",
+        "typecheckTargetName": "typecheck",
+        "buildTargetName": "build",
+        "serveTargetName": "serve",
+        "previewTargetName": "preview",
+        "serveStaticTargetName": "serve-static"
+      }
+    }
+  ]
 }

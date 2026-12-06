@@ -5,7 +5,8 @@
     "moduleResolution": "NodeNext",
     "target": "ES2022",
     "strict": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "ignoreDeprecations": "6.0"
   },
   "files": [],
   "include": [],

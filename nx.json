@@ -34,7 +34,9 @@
   "release": {
     "projects": ["json-difference", "json-difference-cli", "playground", "mcp-json-diff"],
     "projectsRelationship": "independent",
-    "releaseTagPattern": "{projectName}-{version}",
+    "releaseTag": {
+      "pattern": "{projectName}-{version}"
+    },
     "version": {
       "preVersionCommand": "yarn dlx nx run-many -t build",
       "conventionalCommits": true,

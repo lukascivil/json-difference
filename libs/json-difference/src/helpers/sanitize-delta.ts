@@ -1,5 +1,7 @@
 import { Delta, EditedPath } from '../models'
-import { OBJECT_SENTINEL, unwrapSentinel } from './unwrap-sentinel'
+import { ARRAY_SENTINEL, OBJECT_SENTINEL, unwrapSentinel } from './unwrap-sentinel'
+
+const isPlainObject = (value: unknown): boolean => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 /**
  * This method returns the sanitized delta.
@@ -11,9 +13,14 @@ import { OBJECT_SENTINEL, unwrapSentinel } from './unwrap-sentinel'
 const sanitizeDelta = (delta: Delta): Delta => {
   delta.edited = delta.edited
     .filter((editedPath) => {
-      // Unnecessary path
-      // [{}] vs [{"":""}] => false
-      if (typeof editedPath[1] === 'object' && editedPath[2] === OBJECT_SENTINEL) {
+      // Unnecessary path: a container that keeps its type and only gains children
+      // is not an edit, the children are already reported in `added`.
+      // [{}] vs [{"":""}] and [[]] vs [[1]] => false
+      // A type change such as null or [] becoming a non-empty object must be kept.
+      const objectGainedChildren = editedPath[2] === OBJECT_SENTINEL && isPlainObject(editedPath[1])
+      const arrayGainedItems = editedPath[2] === ARRAY_SENTINEL && Array.isArray(editedPath[1])
+
+      if (objectGainedChildren || arrayGainedItems) {
         return false
       }
 

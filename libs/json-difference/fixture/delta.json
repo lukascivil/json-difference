@@ -111,7 +111,6 @@
     ["produtos/1[]/preco", 24.5, 32],
     ["produtos/1[]/estoque", 0, 15],
     ["produtos/1[]/atributos/peso_gramas", 1000, 750],
-    ["produtos/1[]/variacoes", [], []],
     ["matriz_mista/0[]/2[]", 3, 4],
     ["matriz_mista/1[]/2[]", "três", "tres"],
     ["matriz_mista/2[]/1[]", false, null],

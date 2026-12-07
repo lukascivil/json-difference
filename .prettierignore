@@ -2,3 +2,4 @@
 /libs/**/coverage
 README.md
 CHANGELOG.md
+.nx/self-healing

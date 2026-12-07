@@ -254,6 +254,24 @@ describe('GetDiff function', () => {
     expect(lodashResult).toEqual(expectedLodashResult)
   })
 
+  /**
+   * A key whose value changes container type must be reported in `edited`, while a
+   * container that keeps its type and only gains children must not.
+   */
+  test.each<[string, Record<string, unknown>, Record<string, unknown>, Delta]>([
+    ['null to a non-empty object', { a: null }, { a: { b: 1 } }, { edited: [['a', null, {}]], added: [['a/b', 1]], removed: [] }],
+    ['empty array to a non-empty object', { a: [] }, { a: { b: 1 } }, { edited: [['a', [], {}]], added: [['a/b', 1]], removed: [] }],
+    ['string to a non-empty object', { a: 'x' }, { a: { b: 1 } }, { edited: [['a', 'x', {}]], added: [['a/b', 1]], removed: [] }],
+    ['null to a non-empty array', { a: null }, { a: [1] }, { edited: [['a', null, []]], added: [['a/0[]', 1]], removed: [] }],
+    ['empty object to a non-empty array', { a: {} }, { a: [1] }, { edited: [['a', {}, []]], added: [['a/0[]', 1]], removed: [] }],
+    ['empty object gaining children', { a: {} }, { a: { b: 1 } }, { edited: [], added: [['a/b', 1]], removed: [] }],
+    ['empty array gaining items', { a: [] }, { a: [1] }, { edited: [], added: [['a/0[]', 1]], removed: [] }]
+  ])('Should report container type changes only when the type changes: %s', (_name, oldStruct, newStruct, expectedResult) => {
+    const result = getDiff(oldStruct, newStruct)
+
+    expect(result).toEqual(expectedResult)
+  })
+
   test('Should return the difference sanitized', () => {
     const struct1 = [{}]
     const struct2 = [{ '': '' }]

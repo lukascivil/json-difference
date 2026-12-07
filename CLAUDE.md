@@ -53,7 +53,8 @@ yarn nx run json-difference:build-to-s3      # build-browser + prepare-to-s3.ts 
 yarn nx lint json-difference                 # ESLint (maxWarnings: 0)
 yarn nx run-many --target=type-check         # tsc --noEmit across all projects
 
-yarn nx serve playground                     # React dev server
+yarn nx serve playground                     # React dev server (http://localhost:3000/json-difference/)
+yarn nx test playground                      # Jest specs for apps/playground/src/lib
 yarn nx run example:test                     # runs simple.ts + stress.ts via tsx
 yarn nx run mcp-json-diff:serve              # run MCP server directly (stdio)
 yarn nx run mcp-json-diff:test-browser       # open @modelcontextprotocol/inspector UI
@@ -90,7 +91,7 @@ The README's "Reference table of operations" is the behavioral contract — if a
 
 - **CLI** (`libs/json-difference-cli`) — thin yargs wrapper calling `getDiff`. Built with `@nx/js:tsc` to `bin/`; published as `json-difference-cli`.
 - **MCP server** (`tools/mcp-json-diff`) — exposes `get_diff`, `get_edited_paths`, `get_struct_paths`, `get_paths_diff` as MCP tools plus prompt templates (breaking-change summary, changelog, config drift, migration guide). Uses `StdioServerTransport`; all inputs accept object/array/JSON-string via `parseJson`. Not published to npm.
-- **Playground** (`apps/playground`) — React 19 + Chakra UI + Monaco, Vite-built, deployed to GitHub Pages by `cd.yml`. Single-file app in `src/App.tsx`.
+- **Playground** (`apps/playground`) — React 19 + Chakra UI + Monaco, Vite-built, deployed to GitHub Pages by `release-and-publish.yml`. A test page with one tab per public function (`src/components/Results.tsx`); the non-UI logic lives in `src/lib` (run every function, share-link hash, examples) and has Jest specs. It uses the library **source** from this repo, not the npm release: `apps/playground/tsconfig.json` `paths` maps `json-difference` (and `json-difference/package.json`) to `libs/json-difference`, and `jest.config.json` mirrors that with `moduleNameMapper`. A new public function in the lib needs a tab there.
 - **Example** (`apps/example`) — `simple.ts` is the doc-style demo; `stress.ts` exercises large payloads.
 
 # Module boundaries

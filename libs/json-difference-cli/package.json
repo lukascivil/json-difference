@@ -1,6 +1,6 @@
 {
   "name": "json-difference-cli",
-  "version": "1.9.3",
+  "version": "1.9.4",
   "author": "lukascivil",
   "homepage": "https://github.com/lukascivil/json-difference#readme",
   "description": "json-difference cli lib",
@@ -19,7 +19,7 @@
     "json-difference-cli": "./bin/src/index.js"
   },
   "dependencies": {
-    "json-difference": "1.16.3",
+    "json-difference": "1.17.0",
     "yargs": "^17.7.2"
   }
 }

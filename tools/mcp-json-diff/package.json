@@ -1,6 +1,6 @@
 {
   "name": "mcp-json-diff",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "MCP server that exposes json-difference as tools for AI agents",
   "type": "module",
@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "json-difference": "1.16.3",
+    "json-difference": "1.17.0",
     "zod": "^4.6.7"
   }
 }

@@ -1,5 +1,5 @@
 // Models
-import { PathsDiff, StructPaths } from '../models/json-difference.model'
+import { PathsDiff, StructPaths } from '../models/jsondiffer.model'
 import { unwrapSentinel } from '../helpers/unwrap-sentinel'
 
 /**

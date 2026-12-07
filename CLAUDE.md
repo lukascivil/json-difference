@@ -76,6 +76,8 @@ The library is a 4-function pipeline. Understand `getStructPaths` first — ever
 
 `getDiff` is the thin public composition of these four. JSON-string inputs are `JSON.parse`-ed up front, so the core routines always see real objects/arrays.
 
+`getJsonPatch(old, new)` (`get-json-patch.ts`) is **not** built on that pipeline: string paths are lossy (a key `"a/b"` and a nested `a.b` produce the same slash path), so it walks both structures directly and builds RFC 6901 pointers from the real keys. Its specs use `src/testing/apply-json-patch.ts`, a strict RFC 6902 applier that exists only as a test oracle (excluded from the build by `tsconfig.lib.json`), including a seeded random round-trip property test.
+
 **Path formats** are mutually exclusive modes set by `isLodashLike`:
 - default (slash): `a/b/0[]` — array indices marked by trailing `[]`
 - lodash: `a.b[0]` — standard bracket/dot notation

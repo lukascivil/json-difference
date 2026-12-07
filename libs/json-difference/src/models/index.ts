@@ -1,1 +1,1 @@
-export * from './json-difference.model'
+export * from './jsondiffer.model'

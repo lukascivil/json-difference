@@ -4,6 +4,13 @@
   "projectType": "application",
   "tags": ["scope:playground"],
   "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "jest --config ./apps/playground/jest.config.json",
+        "cwd": "."
+      }
+    },
     "type-check": {
       "executor": "nx:run-commands",
       "options": {

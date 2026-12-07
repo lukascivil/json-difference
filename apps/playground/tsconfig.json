@@ -20,7 +20,14 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "ignoreDeprecations": "6.0"
+    "ignoreDeprecations": "6.0",
+
+    /* Use the library from this repository, not the npm release */
+    "paths": {
+      "json-difference": ["./libs/json-difference/src/index.ts"],
+      "json-difference/package.json": ["./libs/json-difference/package.json"]
+    }
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/**/*.spec.ts"]
 }

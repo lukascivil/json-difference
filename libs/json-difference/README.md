@@ -52,12 +52,14 @@ import {
   getStructPaths,
   getEditedPaths,
   getPathsDiff,
+  getJsonPatch,
   // types
   Delta,
   EditedPath,
   PathsDiff,
   StructPaths,
-  JsonDiffOptions
+  JsonDiffOptions,
+  JsonPatch
 } from 'json-difference'
 ```
 
@@ -74,6 +76,27 @@ interface Delta {
 ```
 
 Accepts objects, arrays, or JSON-encoded strings for both inputs.
+
+### `getJsonPatch(old, new) => JsonPatch[]`
+
+Returns the difference as an [RFC 6902](https://datatracker.ietf.org/doc/html/rfc6902) JSON Patch.
+
+```ts
+import { getJsonPatch } from 'json-difference'
+
+getJsonPatch({ a: 1, b: { c: 2 }, 'x/y': true }, { a: 9, d: [1], 'x/y': false })
+// [
+//   { op: 'replace', path: '/a', value: 9 },
+//   { op: 'remove', path: '/b' },
+//   { op: 'replace', path: '/x~1y', value: false },
+//   { op: 'add', path: '/d', value: [1] }
+// ]
+```
+
+- Only `add`, `remove` and `replace` are emitted, ordered so they can be applied in sequence with any RFC 6902 implementation.
+- Paths are [RFC 6901](https://datatracker.ietf.org/doc/html/rfc6901) JSON Pointers built from the real keys, so any key works (`"x/y"` → `/x~1y`). `isLodashLike` does not apply.
+- Arrays are compared by index, like `getDiff`. A subtree that exists on one side only is a single `add` / `remove`, and a value that changes type is a single `replace`.
+- Accepts objects, arrays, or JSON-encoded strings for both inputs.
 
 ### `getStructPaths(json, isLodashLike?) => StructPaths`
 

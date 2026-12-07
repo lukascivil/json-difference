@@ -80,6 +80,7 @@ All functions are exported from `json-difference`.
 | `getStructPaths` | `(json, isLodashLike?) => StructPaths` | Flatten a JSON into path → leaf value map |
 | `getEditedPaths` | `(oldPaths, newPaths) => EditedPath[]` | Only paths whose value changed |
 | `getPathsDiff` | `(pathsA, pathsB) => PathsDiff[]` | Paths present in A but missing in B |
+| `getJsonPatch` | `(old, new) => JsonPatch[]` | Difference as an [RFC 6902](https://datatracker.ietf.org/doc/html/rfc6902) JSON Patch |
 
 ### Options
 
@@ -119,6 +120,27 @@ All functions are exported from `json-difference`.
 | `[{}]` | `[]` | `removed: [["0[]", {}]]` |
 
 > **Note:** the output of [v1.9.1](https://github.com/lukascivil/json-difference/releases/tag/1.9.1) differs from [v1.15.7](https://github.com/lukascivil/json-difference/releases/tag/json-difference-1.15.7) and later — v1.15.7+ introduces greater accuracy in the returned paths.
+
+### JSON Patch (RFC 6902)
+
+`getJsonPatch(old, new)` returns the difference as a standard JSON Patch, ready to be applied or stored.
+
+```ts
+import { getJsonPatch } from 'json-difference'
+
+getJsonPatch({ a: 1, b: { c: 2 }, 'x/y': true }, { a: 9, d: [1], 'x/y': false })
+// [
+//   { op: 'replace', path: '/a', value: 9 },
+//   { op: 'remove', path: '/b' },
+//   { op: 'replace', path: '/x~1y', value: false },
+//   { op: 'add', path: '/d', value: [1] }
+// ]
+```
+
+- Only `add`, `remove` and `replace` are emitted, ordered so they can be applied in sequence with any RFC 6902 implementation.
+- Paths are [RFC 6901](https://datatracker.ietf.org/doc/html/rfc6901) JSON Pointers built from the real keys, so any key works (`"x/y"` → `/x~1y`). `isLodashLike` does not apply.
+- Arrays are compared by index, like `getDiff`. A subtree that exists on one side only is a single `add` / `remove`, and a value that changes type is a single `replace`.
+- Accepts objects, arrays, or JSON-encoded strings for both inputs.
 
 ## CLI
 

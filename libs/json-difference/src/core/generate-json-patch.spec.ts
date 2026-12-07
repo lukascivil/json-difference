@@ -7,6 +7,9 @@ import { getDiff } from '.'
 import { JsonPatch } from '../models/json-difference.model'
 import { generateJsonPatch } from './generate-json-patch'
 
+// Helpers
+import { applyJsonPatch } from '../testing/apply-json-patch'
+
 const FIXTURE_DIR = join(__dirname, '..', '..', 'fixture')
 const loadFixture = (name: string): any => JSON.parse(readFileSync(join(FIXTURE_DIR, name), 'utf8'))
 
@@ -93,6 +96,37 @@ describe('GenerateJsonPatch function', () => {
       const result = generateJsonPatch(delta)
 
       expect(result).toEqual(expectedResult)
+    })
+  })
+  /**
+   * Round trip: applying the generated patch to the original document with a strict
+   * RFC 6902 applier must produce the modified document. The expected value is the
+   * modified document itself, so it does not depend on the generator.
+   */
+  describe('round trip with a strict RFC 6902 applier', () => {
+    test.each<[string, unknown, unknown]>([
+      ['flat add/remove/replace', { baz: 'qux', foo: 'bar' }, { baz: 'boo', hello: ['world'] }],
+      ['array shrinking in the middle', [1, 2, 3], [1, 3]],
+      ['array growing', [1], [1, 2, 3]],
+      ['nested arrays shrinking', { a: [{ b: [1, 2] }, { b: [3] }] }, { a: [{ b: [1] }] }],
+      ['object replaced by a primitive', { x: { y: 1 } }, { x: 5 }],
+      ['primitive replaced by an object', { x: 5 }, { x: { y: 1 } }],
+      ['object emptied', { x: { y: 1 } }, { x: {} }],
+      ['nested array/object swap', { '0': [{ '0': 1 }] }, { '0': { '0': [1] } }],
+      ['root type change', { x: 1 }, [1]],
+      ['key containing "~"', { 'a~b': 1 }, { 'a~b': 2 }],
+      ['empty-string keys', { '': { '': 1 } }, { '': { '': 2 } }]
+    ])('Should transform the original into the modified document: %s', (_name, original, modified) => {
+      const patch = generateJsonPatch(getDiff(original as Record<string, any>, modified as Record<string, any>))
+
+      expect(applyJsonPatch(original, patch)).toEqual(modified)
+    })
+
+    test('Should transform oldJson into newJson', () => {
+      const oldJson = loadFixture('oldJson.json')
+      const newJson = loadFixture('newJson.json')
+
+      expect(applyJsonPatch(oldJson, generateJsonPatch(getDiff(oldJson, newJson)))).toEqual(newJson)
     })
   })
 })
